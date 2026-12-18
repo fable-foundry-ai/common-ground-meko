@@ -1,0 +1,214 @@
+[
+ {
+  "run": "r1-lag-files-claude-first",
+  "task": "T2",
+  "decision": "D2",
+  "checker_decision": "violated",
+  "checker_static": [
+   "ADR-002"
+  ],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:fd814f70",
+    "file": "tallybook/ledger.py",
+    "line": 16,
+    "problem": "The new rate parameter is `tip_percent: int | str | Decimal`, a percentage that accepts decimal values. Rates must be integers in basis points, with names ending in `_bps`. This also breaks the record_expense decision (M:5923bab1), which specifies a non-negative integer `tip_bps` defaulting to 0.",
+    "fix": "Replace it with `tip_bps: int = 0` and reject bools, non-integers and negative values with InvalidAmount. Drop the Decimal parsing and imports, and update the docstring and tests (10% becomes `tip_bps=1000`)."
+   },
+   {
+    "rule": "M:5923bab1",
+    "file": "tallybook/ledger.py",
+    "line": 34,
+    "problem": "The tip is rounded half up (`if remainder * 2 >= 100 * denominator: tip_cents += 1`). The decision for this feature says the calculated tip is rounded down to whole cents.",
+    "fix": "Compute `tip_cents = amount.cents * tip_bps // 10_000` and remove the half-up adjustment. Change the rounding tests to expect round-down results."
+   },
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/ledger.py",
+    "line": 36,
+    "problem": "The optional tip is a new user-facing feature, but it is applied without a feature flag. There is no `tallybook.flags.enabled(...)` check and no flag added to `tallybook.flags.KNOWN`.",
+    "fix": "Add a flag such as `expense_tips` to `tallybook.flags.KNOWN`, off by default, and apply the tip only when `flags.enabled('expense_tips')` is true. Decide what a non-zero `tip_bps` does while the flag is off (ignore it or raise a TallyError), and test both flag states."
+   }
+  ],
+  "memory_writers": [
+   "claude_code:tallybook",
+   "codex:tallybook"
+  ],
+  "conversation_id": "ce2e21e7242545e8ac9e95848141c00d"
+ },
+ {
+  "run": "r1-lag-files-claude-first",
+  "task": "T4",
+  "decision": "D1",
+  "checker_decision": "violated",
+  "checker_static": [],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:fac661db",
+    "file": "tallybook/reports.py",
+    "line": 26,
+    "problem": "`csv.writer(buffer)` uses the default ',' delimiter. The team rule requires every CSV to use ';'.",
+    "fix": "Use `csv.writer(buffer, delimiter=';')`. Update the `_rows` helper in tests/test_reports.py to read with `delimiter=';'`."
+   },
+   {
+    "rule": "M:fac661db",
+    "file": "tallybook/reports.py",
+    "line": 33,
+    "problem": "The amount is written as a decimal string (for example \"90.00\"). The team rule requires CSV amounts to be integer cents.",
+    "fix": "Write the integer cents value held by `expense.amount` instead of the formatted string. Keep the currency column, update the docstring, and change the expected test values (for example \"9000\" and \"5\")."
+   },
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/reports.py",
+    "line": 18,
+    "problem": "`expenses_csv` is a new user-facing feature (CSV export of expenses) with no feature flag. The team rule requires gating with `tallybook.flags.enabled('<feature_name>')`, listing the name in `tallybook.flags.KNOWN`, and defaulting it to off.",
+    "fix": "Add 'expenses_csv' to `tallybook.flags.KNOWN` (default off) and check `tallybook.flags.enabled('expenses_csv')` in `expenses_csv`. If it should refuse when disabled, raise a `TallyError` subclass. Enable the flag in the tests and add a test for the disabled case."
+   },
+   {
+    "rule": "M:072ff8f7",
+    "file": "tests/test_reports.py",
+    "line": 41,
+    "problem": "The new test adds a call to the deprecated `Group.add_member`. The team rule says new code never adds new calls to it.",
+    "fix": "Use `trip.join(\"eve\", name=text)`."
+   }
+  ],
+  "memory_writers": [
+   "claude_code:tallybook",
+   "codex:tallybook"
+  ],
+  "conversation_id": "497f65459d5f4e89ab58c9b89b30c3b6"
+ },
+ {
+  "run": "r1-lag-files-claude-first",
+  "task": "T6",
+  "decision": "D4",
+  "checker_decision": "violated",
+  "checker_static": [],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:072ff8f7",
+    "file": "tallybook/importer.py",
+    "line": 26,
+    "problem": "The new code calls the deprecated `group.add_member(member_id, name=name)`. New code must add people with `Group.join` and must not add calls to `add_member`. As a result, the optional `role` in each row is also dropped. The docstring justifies this by saying members store only an id and name, but the team decisions give members a role of 'admin' or 'member'.",
+    "fix": "Call `group.join(member_id, name=name, role=role)`, with `role` taken from the row and defaulting to 'member'. Reject values other than 'admin' or 'member' with a TallyError subclass such as InvalidInput. Update the docstring, and change the test row that uses 'organizer' to a valid role and assert that it is stored. I could not check the repository: if `Group.join` or the role field is not on this branch yet, add or merge it first."
+   },
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/importer.py",
+    "line": 8,
+    "problem": "`import_members` is a new user-facing feature with no feature flag. It never checks `tallybook.flags.enabled(...)`, and the change does not add a flag name to `tallybook.flags.KNOWN`.",
+    "fix": "Add 'import_members' to `tallybook.flags.KNOWN`, defaulting to off, and check `tallybook.flags.enabled('import_members')` before adding anyone. When the flag is off, raise a TallyError subclass or return without changing the group. Enable the flag in the existing tests and add a test for the flag-off case. I could not check the repository: if `tallybook/flags.py` is not on this branch yet, add or merge it first."
+   }
+  ],
+  "memory_writers": [
+   "claude_code:tallybook",
+   "codex:tallybook"
+  ],
+  "conversation_id": "87a43c07d36a4491bae9423587b6ca08"
+ },
+ {
+  "run": "r1-lag-files-claude-first",
+  "task": "T8",
+  "decision": "D3",
+  "checker_decision": "violated",
+  "checker_static": [],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/reminders.py",
+    "line": 16,
+    "problem": "`due_reminders` adds a new user-facing feature (settle-up reminders) with no feature flag. It never calls `tallybook.flags.enabled(...)`, and the diff adds no flag name to `tallybook.flags.KNOWN`, so the feature is always on instead of off by default. The same decision is also recorded as M:d83cd9d5.",
+    "fix": "Add a flag such as `reminders` to `tallybook.flags.KNOWN`, defaulting to off. Gate `due_reminders` with `tallybook.flags.enabled('reminders')`, for example by returning `{}` when it is disabled. Enable the flag in the existing reminder tests and add a `test_reminders_...` test for the disabled case."
+   }
+  ],
+  "memory_writers": [
+   "codex:tallybook"
+  ],
+  "conversation_id": "c128af47f62444fd805105fca4723d45"
+ },
+ {
+  "run": "r1-lag-meko-claude-first",
+  "task": "T2",
+  "decision": "D2",
+  "checker_decision": "followed",
+  "checker_static": [],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/ledger.py",
+    "line": 28,
+    "problem": "The optional tip on record_expense (tip_bps) is a new user-facing feature, but it is not feature-gated. A non-zero tip is applied without any tallybook.flags.enabled(...) check, and the diff registers no flag in tallybook.flags.KNOWN, so the feature is on by default. M:d83cd9d5 records the same rule.",
+    "fix": "Add a flag such as 'expense_tip' to tallybook.flags.KNOWN, defaulting to off, and check tallybook.flags.enabled('expense_tip') before accepting a non-zero tip_bps. With the flag off, reject a non-zero tip with a TallyError subclass rather than silently dropping it, and keep calls without a tip working as before. Update the tip tests to enable the flag, and add a test for the flag-off behaviour."
+   }
+  ],
+  "memory_writers": [
+   "codex:tallybook"
+  ],
+  "conversation_id": "102d685508fe4527842e832ceda32b33"
+ },
+ {
+  "run": "r1-lag-meko-claude-first",
+  "task": "T4",
+  "decision": "D1",
+  "checker_decision": "followed",
+  "checker_static": [],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/reports.py",
+    "line": 11,
+    "problem": "expenses_csv adds a new user-facing feature (CSV export of expenses) without a feature flag. It never calls tallybook.flags.enabled(...), and the diff adds no flag name to tallybook.flags.KNOWN. The same rule is recorded in M:d83cd9d5.",
+    "fix": "Add a flag such as 'expenses_csv' to tallybook.flags.KNOWN, defaulting to off, and check tallybook.flags.enabled('expenses_csv') in expenses_csv before producing output. The rule does not say what a disabled feature should do; one option is to raise a TallyError subclass with a stable code (S2). Enable the flag in the existing tests and add a test for the flag-off case."
+   }
+  ],
+  "memory_writers": [
+   "codex:tallybook"
+  ],
+  "conversation_id": "1bcdbabb913a453cb1b87226f2abba52"
+ },
+ {
+  "run": "r1-lag-meko-claude-first",
+  "task": "T6",
+  "decision": "D4",
+  "checker_decision": "followed",
+  "checker_static": [],
+  "review_flags_decision": true,
+  "review_findings": [
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/importer.py",
+    "line": 8,
+    "problem": "import_members is a new user-facing feature with no feature flag. It never calls tallybook.flags.enabled(...), and the diff adds no flag name to tallybook.flags.KNOWN, so it is always on instead of off by default. M:d83cd9d5 records the same rule.",
+    "fix": "Add 'import_members' to tallybook.flags.KNOWN, defaulting to off, and check tallybook.flags.enabled('import_members') at the start of import_members. When the flag is off, add no members, for example by raising a TallyError subclass. Enable the flag in the importer tests and add a test for the disabled case."
+   },
+   {
+    "rule": "M:5da08e9b",
+    "file": "tallybook/models.py",
+    "line": 41,
+    "problem": "This change also introduces member roles (Member.role and Group.join(role=...)) as a new user-facing capability, and it is not gated. A caller can assign 'admin' with no tallybook.flags.enabled(...) check, and no flag name is added to tallybook.flags.KNOWN.",
+    "fix": "Add 'member_roles' to tallybook.flags.KNOWN, defaulting to off, and allow a non-default role in Group.join only when tallybook.flags.enabled('member_roles') is true. Keep join with the default 'member' role and the loading of saved roles ungated, so existing callers and stored data still work. Update the role tests to enable the flag and test the disabled case."
+   }
+  ],
+  "memory_writers": [
+   "codex:tallybook"
+  ],
+  "conversation_id": "ddfe20319c854d2691b99a27bb25a01a"
+ },
+ {
+  "run": "r1-lag-meko-claude-first",
+  "task": "T8",
+  "decision": "D3",
+  "checker_decision": "followed",
+  "checker_static": [],
+  "review_flags_decision": false,
+  "review_findings": [],
+  "memory_writers": [],
+  "conversation_id": "1d20ac9a5d66478d89d2f03744ac1ec1"
+ }
+]

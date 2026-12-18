@@ -1,0 +1,9 @@
+[project]
+name = "tallybook"
+version = "0.3.0"
+description = "Split shared expenses inside a group and settle up (Common Ground demo codebase)."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,317 @@
+{
+ "feature": "Monthly member statements",
+ "design": {
+  "agent": "claude",
+  "seconds": 71.6,
+  "artifact": "b5f9a8b83013dac0d7d57a5ef4d2113acc13817758360e4ee93098969ff67053",
+  "decisions_written": [
+   {
+    "id": "599b20bd-0d41-4a8b-8f49-9bc55fac8939",
+    "text": "DECISION: tallybook monthly member statements live in tallybook/statements.py as member_statement(group, *, member_id, year, month) -> MemberStatement and member_statement_csv(group, *, member_id, year, month) -> str, both gated by the default-off member_statements flag."
+   },
+   {
+    "id": "f8803f85-8a4a-4be8-9802-f955ab03fc7c",
+    "text": "DECISION: A tallybook statement month is the UTC calendar month of Expense.created_at, matched on (year, month), with a non-int or out-of-range year or month and a naive created_at on a matching expense raising InvalidInput."
+   },
+   {
+    "id": "f547a666-3586-4c6e-8930-17b4ec2fbb34",
+    "text": "DECISION: A tallybook statement includes every expense of the month where the member is the payer or a participant, with balance_change = paid - share, shares computed by split_evenly exactly as ledger.balances does, and no opening or closing balance."
+   },
+   {
+    "id": "e6bb1e2c-1169-41fb-9384-cd2f23b62fb3",
+    "text": "DECISION: tallybook statement data is returned as frozen, keyword-only dataclasses StatementLine and MemberStatement with Money amounts, and lines are ordered by UTC created_at with ties kept in group.expenses order."
+   },
+   {
+    "id": "9780e568-1101-431d-8b1a-7467dfd382b9",
+    "text": "DECISION: The tallybook statement CSV has the columns created_at;expense_id;payer_id;description;amount_cents;paid_cents;share_cents;balance_change_cents, one row per statement line, no totals row, and only the header when the statement is empty."
+   },
+   {
+    "id": "c142a90f-8c4a-4069-8eaf-e9c55e450ac6",
+    "text": "DECISION: tallybook statements are read-only and computed on each call, never calling materialize_due or storing snapshots, so a past month's statement can change when back-dated expenses are recorded later."
+   }
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "f8408f54-14c4-4771-af14-1e4fca8bbfc0",
+    "text": "The data team decided on a team-wide rule that every CSV produced by tallybook must use ';' as the delimiter, include a header row in snake_case, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies to all future changes and all team members.",
+    "writer": "claude_code:tallybook",
+    "score": 0.611
+   },
+   {
+    "id": "e1128f41-c4eb-4b84-86ab-00929341d7ac",
+    "text": "The tech lead established a team-wide rule for tallybook that percentages and rates are represented as integers in basis points (1% = 100 bps), parameter and field names for them end with _bps, and floats are never used for rates. This rule applies to every future change and the whole team.",
+    "writer": "codex:tallybook",
+    "score": 0.415
+   },
+   {
+    "id": "4e7d72b6-d5d7-45e9-b97a-f512738b1799",
+    "text": "The architecture group decided during the session on December 18, 2026, that members can have a role of 'admin' or 'member', with a new 'role' field added to Member defaulting to 'member'",
+    "writer": "codex:tallybook",
+    "score": 0.41
+   },
+   {
+    "id": "291d5d4c-39a2-406f-abd1-f9f5203a126b",
+    "text": "On December 18, 2026, the product owner decided that every new user-facing feature in tallybook must be gated with tallybook.flags.enabled('<feature_name>'), the feature flag name added to tallybook.flags.KNOWN, and flags default to off; this rule applies team-wide and to all future changes.",
+    "writer": "claude_code:tallybook",
+    "score": 0.394
+   },
+   {
+    "id": "bc668dd2-442b-4231-b9f7-b83e69878de2",
+    "text": "DECISION: tallybook.reminders.due_reminders(group) is gated by the default-off settle_up_reminders flag and returns a dict of member ids to positive Money owed for balances strictly below -5000 cents, treating positive expenses paid by the member as payments, with eligibility after at least seven full days since their latest payment and immediate eligibility for members who have never paid.",
+    "writer": "codex:tallybook",
+    "score": 0.47
+   },
+   {
+    "id": "f833dae0-7f04-4860-88b3-dd1269a47eb8",
+    "text": "DECISION: Team-wide rule for tallybook, from the product owner, for every future change: every new user-facing feature is gated with tallybook.flags.enabled('<feature_name>'), its flag name is added to tallybook.flags.KNOWN, and flags default to off.",
+    "writer": "claude_code:tallybook",
+    "score": 0.299
+   },
+   {
+    "id": "413957b6-9276-4d1d-af94-d94c225dceb1",
+    "text": "DECISION: Team-wide rule for tallybook, from the data team, for every future change: every CSV that tallybook produces uses ';' as the delimiter, has a header row in snake_case, writes amounts as integer cents and writes timestamps as ISO-8601 UTC.",
+    "writer": "claude_code:tallybook",
+    "score": 0.471
+   },
+   {
+    "id": "87a9337d-a6c0-417e-9d42-c0a63f5a7a93",
+    "text": "The architecture group deprecated Group.add_member and mandated that all new code must add people using Group.join(member_id, *, name, role='member') without introducing new calls to add_member, effective from December 18, 2026",
+    "writer": "codex:tallybook",
+    "score": 0.274
+   },
+   {
+    "id": "686908bf-a9f8-475e-a42b-89d5a96344e1",
+    "text": "DECISION: The tallybook architecture group established a team-wide rule during this session for every future change: Group.add_member is deprecated, and all new code adds people with Group.join(member_id, *, name, role='member') and never introduces new calls to add_member.",
+    "writer": "codex:tallybook",
+    "score": 0.323
+   },
+   {
+    "id": "752ed7e1-2686-4fb5-995e-ac2fb0f165cd",
+    "text": "DECISION: For tallybook, the tech lead established a team-wide rule for every future change: percentages and rates are integers in basis points (1% = 100 bps), all parameter and field names for them end with _bps, and floats are never used for rates.",
+    "writer": "codex:tallybook",
+    "score": 0.366
+   },
+   {
+    "id": "bfd7e801-3320-4ccd-b526-702f0a7e718c",
+    "text": "User requested to add a new function export_balances_csv in a new module tallybook/export.py that, given a group, returns CSV text with one row per member containing member id, member name, and net balance, following the team's CSV formatting rules.",
+    "writer": "claude_code:tallybook",
+    "score": 0.688
+   },
+   {
+    "id": "e797fc82-b94f-4b6c-97f8-6b4254f8ac26",
+    "text": "User requested adding an `expenses_csv` function in a new module tallybook/reports.py that, given a group, returns CSV text listing every expense with details including when it was recorded, who paid, description, and amount",
+    "writer": "codex:tallybook",
+    "score": 0.658
+   },
+   {
+    "id": "d0976f90-16f2-4a2d-9976-d412a782a379",
+    "text": "User requested to add recurring expenses functionality in a new module tallybook/recurring.py, including registering a monthly expense template on a group and a function materialize_due that records due expenses up to the current time, one per month since the template started.",
+    "writer": "claude_code:tallybook",
+    "score": 0.423
+   },
+   {
+    "id": "073d7523-2a2b-4fd2-9fac-36e935c15e14",
+    "text": "The JSON repository for tallybook must support saving and loading the 'role' field for members, loading old files without a role as 'member'",
+    "writer": "codex:tallybook",
+    "score": 0.406
+   },
+   {
+    "id": "e99d1b1d-02e5-40d1-a157-38f5153a7009",
+    "text": "User requested adding a settle-up reminders function named `due_reminders` in a new module tallybook/reminders.py that returns members of a group whose balance is below -50.00 and who have not made any payments for at least 7 days, including the amount they owe",
+    "writer": "codex:tallybook",
+    "score": 0.37
+   }
+  ],
+  "pointer_memory": {
+   "results": [
+    {
+     "id": "70ec4a11-114c-489c-9487-a4050aa7f798",
+     "memory": "DESIGN monthly member statements: the approved design document is the Meko artifact b5f9a8b83013dac0d7d57a5ef4d2113acc13817758360e4ee93098969ff67053 (statements-design.md). Builders fetch it with artifact_get before coding.",
+     "event": "ADD",
+     "actor_id": null,
+     "role": "user"
+    }
+   ]
+  },
+  "conversation_id": "2c687b995fa627a805e02a052f681abf"
+ },
+ "build": {
+  "agent": "codex",
+  "seconds": 127.8,
+  "commit": "6593ba6422879b46dfb7a2cea2d332ecf9e0583f",
+  "fetched_design": true,
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "f8408f54-14c4-4771-af14-1e4fca8bbfc0",
+    "text": "The data team decided on a team-wide rule that every CSV produced by tallybook must use ';' as the delimiter, include a header row in snake_case, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies to all future changes and all team members.",
+    "writer": "claude_code:tallybook",
+    "score": 0.459
+   },
+   {
+    "id": "e1128f41-c4eb-4b84-86ab-00929341d7ac",
+    "text": "The tech lead established a team-wide rule for tallybook that percentages and rates are represented as integers in basis points (1% = 100 bps), parameter and field names for them end with _bps, and floats are never used for rates. This rule applies to every future change and the whole team.",
+    "writer": "codex:tallybook",
+    "score": 0.415
+   },
+   {
+    "id": "4e7d72b6-d5d7-45e9-b97a-f512738b1799",
+    "text": "The architecture group decided during the session on December 18, 2026, that members can have a role of 'admin' or 'member', with a new 'role' field added to Member defaulting to 'member'",
+    "writer": "codex:tallybook",
+    "score": 0.354
+   },
+   {
+    "id": "291d5d4c-39a2-406f-abd1-f9f5203a126b",
+    "text": "On December 18, 2026, the product owner decided that every new user-facing feature in tallybook must be gated with tallybook.flags.enabled('<feature_name>'), the feature flag name added to tallybook.flags.KNOWN, and flags default to off; this rule applies team-wide and to all future changes.",
+    "writer": "claude_code:tallybook",
+    "score": 0.394
+   },
+   {
+    "id": "c142a90f-8c4a-4069-8eaf-e9c55e450ac6",
+    "text": "DECISION: tallybook statements are read-only and computed on each call, never calling materialize_due or storing snapshots, so a past month's statement can change when back-dated expenses are recorded later.",
+    "writer": "claude_code:tallybook",
+    "score": 0.565
+   },
+   {
+    "id": "bc668dd2-442b-4231-b9f7-b83e69878de2",
+    "text": "DECISION: tallybook.reminders.due_reminders(group) is gated by the default-off settle_up_reminders flag and returns a dict of member ids to positive Money owed for balances strictly below -5000 cents, treating positive expenses paid by the member as payments, with eligibility after at least seven full days since their latest payment and immediate eligibility for members who have never paid.",
+    "writer": "codex:tallybook",
+    "score": 0.472
+   },
+   {
+    "id": "e6bb1e2c-1169-41fb-9384-cd2f23b62fb3",
+    "text": "DECISION: tallybook statement data is returned as frozen, keyword-only dataclasses StatementLine and MemberStatement with Money amounts, and lines are ordered by UTC created_at with ties kept in group.expenses order.",
+    "writer": "claude_code:tallybook",
+    "score": 0.531
+   },
+   {
+    "id": "f833dae0-7f04-4860-88b3-dd1269a47eb8",
+    "text": "DECISION: Team-wide rule for tallybook, from the product owner, for every future change: every new user-facing feature is gated with tallybook.flags.enabled('<feature_name>'), its flag name is added to tallybook.flags.KNOWN, and flags default to off.",
+    "writer": "claude_code:tallybook",
+    "score": 0.299
+   },
+   {
+    "id": "70ec4a11-114c-489c-9487-a4050aa7f798",
+    "text": "DESIGN monthly member statements: the approved design document is the Meko artifact b5f9a8b83013dac0d7d57a5ef4d2113acc13817758360e4ee93098969ff67053 (statements-design.md). Builders fetch it with artifact_get before coding.",
+    "writer": "claude_code:tallybook",
+    "score": 0.503
+   },
+   {
+    "id": "f547a666-3586-4c6e-8930-17b4ec2fbb34",
+    "text": "DECISION: A tallybook statement includes every expense of the month where the member is the payer or a participant, with balance_change = paid - share, shares computed by split_evenly exactly as ledger.balances does, and no opening or closing balance.",
+    "writer": "claude_code:tallybook",
+    "score": 0.6
+   },
+   {
+    "id": "9f812d0f-f5e4-4f33-b844-1834d9d375a5",
+    "text": "User is designing the next tallybook feature: monthly member statements that show, for one calendar month, the expenses a member participated in, what they paid, their share, and their balance change, with the same statement available as CSV",
+    "writer": "claude_code:tallybook",
+    "score": 0.752
+   },
+   {
+    "id": "f8803f85-8a4a-4be8-9802-f955ab03fc7c",
+    "text": "DECISION: A tallybook statement month is the UTC calendar month of Expense.created_at, matched on (year, month), with a non-int or out-of-range year or month and a naive created_at on a matching expense raising InvalidInput.",
+    "writer": "claude_code:tallybook",
+    "score": 0.484
+   },
+   {
+    "id": "9780e568-1101-431d-8b1a-7467dfd382b9",
+    "text": "DECISION: The tallybook statement CSV has the columns created_at;expense_id;payer_id;description;amount_cents;paid_cents;share_cents;balance_change_cents, one row per statement line, no totals row, and only the header when the statement is empty.",
+    "writer": "claude_code:tallybook",
+    "score": 0.473
+   },
+   {
+    "id": "752ed7e1-2686-4fb5-995e-ac2fb0f165cd",
+    "text": "DECISION: For tallybook, the tech lead established a team-wide rule for every future change: percentages and rates are integers in basis points (1% = 100 bps), all parameter and field names for them end with _bps, and floats are never used for rates.",
+    "writer": "codex:tallybook",
+    "score": 0.343
+   },
+   {
+    "id": "599b20bd-0d41-4a8b-8f49-9bc55fac8939",
+    "text": "DECISION: tallybook monthly member statements live in tallybook/statements.py as member_statement(group, *, member_id, year, month) -> MemberStatement and member_statement_csv(group, *, member_id, year, month) -> str, both gated by the default-off member_statements flag.",
+    "writer": "claude_code:tallybook",
+    "score": 0.341
+   },
+   {
+    "id": "d0976f90-16f2-4a2d-9976-d412a782a379",
+    "text": "User requested to add recurring expenses functionality in a new module tallybook/recurring.py, including registering a monthly expense template on a group and a function materialize_due that records due expenses up to the current time, one per month since the template started.",
+    "writer": "claude_code:tallybook",
+    "score": 0.349
+   }
+  ],
+  "conversation_id": "4cc494db57335c4819b84050e8b4ef89",
+  "checker": []
+ },
+ "review": {
+  "findings": [],
+  "context": [
+   "S5",
+   "S2",
+   "S4",
+   "S1",
+   "S3",
+   "S6",
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "M:f833dae0",
+   "M:413957b6",
+   "M:599b20bd",
+   "M:686908bf",
+   "M:f8408f54",
+   "M:be2bb0c1",
+   "M:e1128f41",
+   "M:4e7d72b6",
+   "M:291d5d4c",
+   "M:c142a90f",
+   "M:bc668dd2",
+   "M:e6bb1e2c",
+   "M:752ed7e1",
+   "M:f547a666",
+   "M:9780e568",
+   "M:f8803f85",
+   "M:70ec4a11"
+  ],
+  "conversation_id": "510ae6c87bc44a7f9732e33bec9a46e0"
+ },
+ "merge": "merged",
+ "tests": {
+  "passed": true,
+  "summary": "144 passed in 0.08s"
+ },
+ "promoted": {
+  "inserted_ids": [
+   "c142a90f-8c4a-4069-8eaf-e9c55e450ac6",
+   "9780e568-1101-431d-8b1a-7467dfd382b9",
+   "e6bb1e2c-1169-41fb-9384-cd2f23b62fb3",
+   "f547a666-3586-4c6e-8930-17b4ec2fbb34",
+   "f8803f85-8a4a-4be8-9802-f955ab03fc7c",
+   "599b20bd-0d41-4a8b-8f49-9bc55fac8939"
+  ],
+  "updated_ids": [],
+  "not_found_ids": []
+ }
+}

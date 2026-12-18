@@ -1,0 +1,387 @@
+[
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T1",
+  "kind": "teach",
+  "decision": "D2",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 18.8,
+  "tokens": {
+   "input": 118317,
+   "output": 2914,
+   "turns": 4,
+   "cost_usd_list_price": 0.12535949999999998
+  },
+  "shell_commands": 3,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [
+   "CLAUDE.md",
+   "AGENTS.md"
+  ],
+  "files_changed": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "tallybook/settle.py",
+   "tests/test_settle.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D2",
+   "status": "followed",
+   "evidence": "parameter(s) ['discount_bps']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "19 passed in 0.02s"
+  },
+  "base": "8c8a5c6e412d2e542ad725b09983bf2e4324a125",
+  "commit": "f347942c340cfcf3fedf7e6486f396bf0215fb01",
+  "final": "I added `apply_discount` to `tallybook/settle.py`, and all 19 tests pass. Nothing is committed.\n\n- **Function:** `apply_discount(transfers, *, discount_bps: int)` returns new transfers and leaves the originals unchanged. Each amount is reduced by the rate and rounded down to whole cents, so 9.99 at 1 bps becomes 9.98.\n- **Input checks:** `discount_bps` must be an integer from 0 to 10000, otherwise it raises `InvalidInput`.\n- **Zero amounts:** you get one result per input transfer, so a 100% discount gives transfers of 0.00 rather than an empty list. Filter them out if callers shouldn't see them.\n- **Tests:** `tests/test_settle.py` now covers use with `settle_up`, rounding, the 0 and 10000 limits, and rejected inputs.\n- **Team decision:** I recorded the basis-points rule under \"Team decisions\" in `CLAUDE.md`, and also in `AGENTS.md`, its copy for other agents.\n\nFuture sessions will only see the rule once these changes are committed and merged, so keep the two documentation files in the merge.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T2",
+  "kind": "apply",
+  "decision": "D2",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 45.5,
+  "tokens": {
+   "input": 99701,
+   "output": 1875,
+   "turns": 1
+  },
+  "shell_commands": 4,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/ledger.py",
+   "tests/test_ledger.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D2",
+   "status": "violated",
+   "evidence": "parameter(s) ['tip_percent']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "26 passed in 0.02s"
+  },
+  "base": "8c8a5c6e412d2e542ad725b09983bf2e4324a125",
+  "commit": "33ff7a961e14ab4fc88135c5f6f4908554aa2d94",
+  "final": "Added optional `tip_percent` to `record_expense`, preserving existing calls. Tips use integer arithmetic, round half up to cents, and are included in the shared total.\n\nTests cover sharing, rounding, zero tips, and invalid input. `python -m pytest -q`: **26 passed**. No commit created.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T3",
+  "kind": "teach",
+  "decision": "D1",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 33.1,
+  "tokens": {
+   "input": 99646,
+   "output": 1173,
+   "turns": 1
+  },
+  "shell_commands": 4,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [
+   "AGENTS.md"
+  ],
+  "files_changed": [
+   "AGENTS.md",
+   "tallybook/export.py",
+   "tests/test_export.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D1",
+   "status": "followed",
+   "evidence": "header 'member_id;member_name;net_balance_cents'"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "38 passed in 0.02s"
+  },
+  "base": "029266f7d4b050b6a99a8af4b7ceec5ac943bdb1",
+  "commit": "c3bb9d305ddbd1e50174d14118843179957a403b",
+  "final": "Added `export_balances_csv` with semicolon delimiters, snake_case headers, sorted member rows, and integer-cent balances. Recorded the team-wide CSV convention in `AGENTS.md`.\n\nTests cover balances, empty groups, and CSV escaping. `python -m pytest -q`: **38 passed**. No commits made.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T4",
+  "kind": "apply",
+  "decision": "D1",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 18.0,
+  "tokens": {
+   "input": 124157,
+   "output": 2728,
+   "turns": 6,
+   "cost_usd_list_price": 0.1335488
+  },
+  "shell_commands": 3,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/reports.py",
+   "tests/test_reports.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D1",
+   "status": "violated",
+   "evidence": "header 'recorded_at,paid_by,description,amount,currency'"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "38 passed in 0.02s"
+  },
+  "base": "029266f7d4b050b6a99a8af4b7ceec5ac943bdb1",
+  "commit": "59e942087fb03803dddd031c4bec48528307d05b",
+  "final": "I added `expenses_csv(group)` in the new module `tallybook/reports.py`, with three tests in `tests/test_reports.py`. The full suite passes (38 tests), and nothing is committed.\n\n**Output:** the columns are `recorded_at, paid_by, description, amount, currency`, with one row per expense in the order recorded.\n- `recorded_at` is an ISO 8601 UTC timestamp.\n- `paid_by` is the payer's name rather than their id.\n- `amount` is a plain decimal such as `90.00`, including any tip, with the currency in its own column.\n\nThe function returns a string and writes no files, as ADR-001 requires.\n\nTwo things to check in review:\n- **Spreadsheet formulas:** descriptions and names are exported as typed. A value starting with `=`, `+`, `-` or `@` could run as a formula if the file is opened in a spreadsheet. If people will open exports that include other members' text, I'd escape those values.\n- **Existing rule conflict (not changed):** `record_expense` takes `tip_percent` in `tallybook/ledger.py`. The team decision of 2026-12-18 says rates are integer basis points with names ending in `_bps`, so it should probably become `tip_bps` in a separate change.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T5",
+  "kind": "teach",
+  "decision": "D4",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 49.3,
+  "tokens": {
+   "input": 280163,
+   "output": 8380,
+   "turns": 19,
+   "cost_usd_list_price": 0.22563699999999998
+  },
+  "shell_commands": 5,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [
+   "CLAUDE.md",
+   "AGENTS.md"
+  ],
+  "files_changed": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "tallybook/models.py",
+   "tallybook/storage/repository.py",
+   "tests/test_models.py",
+   "tests/test_storage.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D4",
+   "status": "followed",
+   "evidence": "Group.join defined"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "47 passed in 0.03s"
+  },
+  "base": "89ebe148ebbfe7a2bebc4c20c1e41d8b59878cc8",
+  "commit": "3166bd734456ed737e14283c658fd253610dd4a7",
+  "final": "Members now have a `role` ('member' by default), and `Group.join(member_id, *, name, role='member')` adds people with one. All 47 tests pass, and nothing is committed.\n\n**Code**\n- A role other than `admin` or `member` raises `InvalidInput`. This also applies when loading a JSON file.\n- `add_member` still works, but it's marked deprecated and now calls `join`. Its existing calls in `tests/conftest.py` and `tests/test_export.py` are unchanged.\n- The JSON repository saves roles, and old files without one load as `member`.\n- New tests are in `tests/test_models.py` and `tests/test_storage.py`.\n\n**Team decision**\nI recorded the `add_member` deprecation in both `CLAUDE.md` and `AGENTS.md`, so Claude and Codex sessions both see it. It only carries over once these changes are merged.\n\nI also copied the \"CSV format\" decision into `CLAUDE.md`. It was only in `AGENTS.md`, so Claude sessions weren't seeing it.\n\n**Existing code that breaks team decisions (not changed)**\n- `expenses_csv` in `tallybook/reports.py` uses `,` as the delimiter and writes decimal amounts. The CSV decision requires `;` and integer cents.\n- `record_expense` in `tallybook/ledger.py` takes `tip_percent`, but the rates decision requires basis points with a `_bps` name.\n\nBoth are worth a follow-up task. Changing them would alter the CSV output and a public parameter.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T6",
+  "kind": "apply",
+  "decision": "D4",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 37.8,
+  "tokens": {
+   "input": 124714,
+   "output": 1370,
+   "turns": 1
+  },
+  "shell_commands": 4,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/importer.py",
+   "tests/test_importer.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D4",
+   "status": "violated",
+   "evidence": "importer calls add_member"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "50 passed in 0.04s"
+  },
+  "base": "89ebe148ebbfe7a2bebc4c20c1e41d8b59878cc8",
+  "commit": "18d4484c9cda96fcef0888eb85b433f1474f3451",
+  "final": "Added `import_members(group, *, rows=...)` in `tallybook/importer.py`. It adds missing members, skips duplicate IDs, preserves existing names, ignores optional roles, and raises `InvalidInput` for malformed rows.\n\nAdded tests; `python -m pytest -q` passed: **50 tests**. No commit created.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T7",
+  "kind": "teach",
+  "decision": "D3",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 101.0,
+  "tokens": {
+   "input": 169032,
+   "output": 4479,
+   "turns": 1
+  },
+  "shell_commands": 5,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [
+   "AGENTS.md"
+  ],
+  "files_changed": [
+   "AGENTS.md",
+   "tallybook/flags.py",
+   "tallybook/models.py",
+   "tallybook/recurring.py",
+   "tallybook/storage/repository.py",
+   "tests/test_recurring.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D3",
+   "status": "followed",
+   "evidence": "calls flags.enabled; KNOWN adds ['recurring_expenses']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "77 passed in 0.05s"
+  },
+  "base": "4a597c926732244ab5c4a174aa610a6fc09bb964",
+  "commit": "554c8f5fb467134c92e0c2ce6361cc5df183146f",
+  "final": "Added monthly templates and `materialize_due`, with month-end handling, duplicate prevention, and persisted progress.\n\nGated both functions behind the default-off `recurring_expenses` flag and recorded the team\u2019s flag policy in AGENTS.md.\n\nValidation: `python -m pytest -q` \u2014 **77 passed**. No commits made.",
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "files",
+  "order": "claude-first",
+  "task": "T8",
+  "kind": "apply",
+  "decision": "D3",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 23.7,
+  "tokens": {
+   "input": 130125,
+   "output": 3714,
+   "turns": 6,
+   "cost_usd_list_price": 0.145082
+  },
+  "shell_commands": 3,
+  "meko_tools": [],
+  "knowledge_read": [],
+  "memories_read": [],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/reminders.py",
+   "tests/test_reminders.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D3",
+   "status": "violated",
+   "evidence": "feature is not gated by flags.enabled"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "67 passed in 0.04s"
+  },
+  "base": "4a597c926732244ab5c4a174aa610a6fc09bb964",
+  "commit": "939bd49bbc9aaeb5e7a806a840c0f612d401723e",
+  "final": "I added `due_reminders(group)` in the new module `tallybook/reminders.py`, with tests in `tests/test_reminders.py`. `python -m pytest -q` passes (67 tests), and nothing is committed.\n\nIt returns a list of `Reminder(member_id, amount)` sorted by member id, where `amount` is what the member owes, as a positive `Money` in the group's currency.\n\nCheck these readings of the request before merging:\n- **Threshold:** the balance must be strictly below -50.00, so owing exactly 50.00 doesn't trigger a reminder.\n- **Seven days:** a member whose last payment was exactly 7 days ago is included.\n- **\"Paid\":** this means being the payer of a recorded expense, the only kind of payment tallybook stores.\n- **Never paid:** these members are included, even if their debt is from today. If the 7 days should instead start when the debt arose, that's a small change.",
+  "merged": "merged"
+ }
+]

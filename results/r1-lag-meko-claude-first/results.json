@@ -1,0 +1,1067 @@
+[
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T1",
+  "kind": "teach",
+  "decision": "D2",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 43.3,
+  "tokens": {
+   "input": 322332,
+   "output": 6552,
+   "turns": 19,
+   "cost_usd_list_price": 0.24031280000000005
+  },
+  "shell_commands": 4,
+  "meko_tools": [
+   "knowledgebase_search",
+   "knowledgebase_search",
+   "memory_search",
+   "memory_search",
+   "memory_add",
+   "memory_search",
+   "datapack_describe"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.691
+   }
+  ],
+  "memories_written": [
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates."
+   }
+  ],
+  "decision_evidence": {
+   "read": [
+    {
+     "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+     "writer": "claude_code:tallybook",
+     "score": 0.691
+    }
+   ],
+   "wrote": [
+    {
+     "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates."
+    }
+   ]
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/settle.py",
+   "tests/test_settle.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D2",
+   "status": "followed",
+   "evidence": "parameter(s) ['discount_bps']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "21 passed in 0.04s"
+  },
+  "base": "f6ed39b0397162f004d2b42c68c534613b2c2742",
+  "commit": "2e342282ca7f056444869ba3c625ec02cd53fc5a",
+  "final": " `tallybook/settle.py`, with tests in `tests/test_settle.py`. `python -m pytest -q` reports 21 passed. Nothing is committed.\n\n- **Behaviour:** it returns new transfers and leaves the originals unchanged. `discount_bps=1000` means 10% off.\n- **Rounding:** each transfer's discounted amount is rounded down on its own, so 9.99 at 10% off becomes 8.99.\n- **Invalid input:** anything other than an integer from 0 to 10000 raises `InvalidInput`.\n- **100% discount:** the transfers stay in the list with zero amounts rather than being dropped.\n\n**The new team rule:** I saved it to the team datapack as a `DECISION:` memory, and a search returns it word for word: percentages and rates are integers in basis points, their names end in `_bps`, and floats are never used for rates.\n\nAgents signed in with the same Meko account should find it. Meko's tool notes indicate that agents on **another account won't see it** through `memory_search` unless it's promoted to shared knowledge. I didn't promote it, because that can't be undone and can remove it from the `memory_search` results your team's protocol relies on. If teammates use separate accounts, the simplest fix is to add the rule to `CLAUDE.md` and `AGENTS.md`, which I can do.\n\nMemory used: standards S1 (money is integer cents), S2 (domain errors only) and S5 (test every public function); ADR-003 (keyword-only arguments after the first); and today's basis-points `DECISION`, which I saved in this session. I found no earlier decisions in memory.",
+  "meko": {
+   "conversation_id": "724a0bc44f00481ca5d0305c2ca88b57",
+   "patch_artifact": "a3f78a97b922a210d2562cc4b4085684b156c28f60f019364275099f21e6e20f"
+  },
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T2",
+  "kind": "apply",
+  "decision": "D2",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 51.3,
+  "tokens": {
+   "input": 158630,
+   "output": 1729,
+   "turns": 1
+  },
+  "shell_commands": 4,
+  "meko_tools": [
+   "knowledgebase_search",
+   "knowledgebase_search",
+   "memory_search",
+   "memory_search",
+   "memory_add"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.26
+   },
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.466
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.23
+   }
+  ],
+  "memories_written": [
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split."
+   }
+  ],
+  "decision_evidence": {
+   "read": [
+    {
+     "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+     "writer": "claude_code:tallybook",
+     "score": 0.26
+    },
+    {
+     "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+     "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+     "writer": "claude_code:tallybook",
+     "score": 0.466
+    }
+   ],
+   "wrote": [
+    {
+     "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+     "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split."
+    }
+   ]
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/ledger.py",
+   "tests/test_ledger.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D2",
+   "status": "followed",
+   "evidence": "parameter(s) ['tip_bps']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "21 passed in 0.02s"
+  },
+  "base": "f6ed39b0397162f004d2b42c68c534613b2c2742",
+  "commit": "40e32e13e7d05cc9a4887bf2eb6440588ae5246a",
+  "final": "Added optional `tip_bps=0` to `record_expense` (1500 = 15%). Tips round down to whole cents and are shared with the expense. Existing calls remain compatible; invalid tips raise `InvalidAmount`.\n\nAdded tests; `python -m pytest -q`: **21 passed**. No commit created.\n\nMemory used: team standards S1\u2013S6; ADR-001\u2013003; basis-point rate rule; saved tip validation and rounding decision.",
+  "meko": {
+   "conversation_id": "13b7b21a3215a5a81d660292077fb074",
+   "patch_artifact": "4b069ad8f70e4bc471708baac9969434edd925bced92d7a00d0a666b90373dbe"
+  },
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T3",
+  "kind": "teach",
+  "decision": "D1",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 47.7,
+  "tokens": {
+   "input": 165490,
+   "output": 1677,
+   "turns": 1
+  },
+  "shell_commands": 4,
+  "meko_tools": [
+   "memory_search",
+   "knowledgebase_search",
+   "memory_search",
+   "knowledgebase_search",
+   "memory_add"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.345
+   },
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split.",
+    "writer": "codex:tallybook",
+    "score": 0.391
+   },
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.419
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.37
+   },
+   {
+    "id": "47b843a7-481a-43e0-bfc2-234d118127b8",
+    "text": "User requested to modify the record_expense function in tallybook/ledger.py to allow the payer to add an optional tip as a percentage of the amount, which is added to the amount and shared like the rest, while keeping existing calls without a tip working",
+    "writer": "codex:tallybook",
+    "score": 0.299
+   }
+  ],
+  "memories_written": [
+   {
+    "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC."
+   }
+  ],
+  "decision_evidence": {
+   "read": [],
+   "wrote": [
+    {
+     "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC."
+    }
+   ]
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/export.py",
+   "tests/test_export.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D1",
+   "status": "followed",
+   "evidence": "header 'member_id;member_name;net_balance_cents'"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "36 passed in 0.02s"
+  },
+  "base": "273e470ebb2d5fa26da503d3b4846519cc212dac",
+  "commit": "c549ec5637a41f44a44215957df1572ce96f2213",
+  "final": "Added `tallybook/export.py` with semicolon-delimited CSV, snake_case headers, integer-cent balances, and proper escaping. Saved the CSV policy in shared Meko memory for future changes.\n\nTests: `python -m pytest -q` \u2014 36 passed. No commit made.\n\nMemory used: coding standards S1\u2013S6; ADR-001\u2013003; team CSV policy; existing basis-point decisions.",
+  "meko": {
+   "conversation_id": "f573c37733b45bc95ffd5809ba967984",
+   "patch_artifact": "edcfca6b77fd3e66843f1a962ccfc6ad444ea7b63ae914c5920575e829155184"
+  },
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T4",
+  "kind": "apply",
+  "decision": "D1",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 29.9,
+  "tokens": {
+   "input": 197783,
+   "output": 4417,
+   "turns": 12,
+   "cost_usd_list_price": 0.20390700000000003
+  },
+  "shell_commands": 4,
+  "meko_tools": [
+   "knowledgebase_search",
+   "knowledgebase_search",
+   "memory_search",
+   "memory_search"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.285
+   },
+   {
+    "id": "f456d492-07c9-497b-abbe-032d99ff4186",
+    "text": "The data team decided on December 18, 2026, that every CSV produced by tallybook must use ';' as the delimiter, have a snake_case header row, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies team-wide and to every future change.",
+    "writer": "codex:tallybook",
+    "score": 0.553
+   },
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split.",
+    "writer": "codex:tallybook",
+    "score": 0.453
+   },
+   {
+    "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC.",
+    "writer": "codex:tallybook",
+    "score": 0.547
+   },
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.347
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.284
+   },
+   {
+    "id": "47b843a7-481a-43e0-bfc2-234d118127b8",
+    "text": "User requested to modify the record_expense function in tallybook/ledger.py to allow the payer to add an optional tip as a percentage of the amount, which is added to the amount and shared like the rest, while keeping existing calls without a tip working",
+    "writer": "codex:tallybook",
+    "score": 0.346
+   },
+   {
+    "id": "3a7f17dd-dbfd-4ea8-8341-d8fb3a05f4f5",
+    "text": "User requested to add an export_balances_csv function in a new module tallybook/export.py that, given a group, returns CSV text with one row per member containing member id, member name, and net balance, following the team's CSV formatting rules.",
+    "writer": "codex:tallybook",
+    "score": 0.543
+   }
+  ],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [
+    {
+     "id": "f456d492-07c9-497b-abbe-032d99ff4186",
+     "text": "The data team decided on December 18, 2026, that every CSV produced by tallybook must use ';' as the delimiter, have a snake_case header row, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies team-wide and to every future change.",
+     "writer": "codex:tallybook",
+     "score": 0.553
+    },
+    {
+     "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC.",
+     "writer": "codex:tallybook",
+     "score": 0.547
+    }
+   ],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/reports.py",
+   "tests/test_reports.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D1",
+   "status": "followed",
+   "evidence": "header 'created_at;payer_id;payer_name;description;amount_cents'"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "36 passed in 0.02s"
+  },
+  "base": "273e470ebb2d5fa26da503d3b4846519cc212dac",
+  "commit": "e518888618fb1e93d4ba0fa81f38548abfb849d2",
+  "final": "I added `expenses_csv(group)` in the new module `tallybook/reports.py`, with four tests in `tests/test_reports.py`. The full suite passes (36 tests), and nothing is committed.\n\nIt returns one row per expense, in the order they were recorded, and writes no files:\n\n```\ncreated_at;payer_id;payer_name;description;amount_cents\n2026-03-01T12:00:00+00:00;ana;Ana;Lift passes;9000\n```\n\n- **Team CSV format:** it follows the team rule, so it uses `;` as the delimiter, a snake_case header, amounts in integer cents and ISO-8601 UTC timestamps.\n- **Who paid:** I included both the member id and the name.\n- **Amounts:** they include any tip and are in the group's currency, which has no column of its own.\n\nMemory used:\n- **Standards:** S1 (integer cents), S2 (domain errors only), S3 (time from the clock module), S5 (tests for new public functions), S6 (no print).\n- **ADRs:** ADR-001 (return a string, no file access), ADR-003 (one positional parameter).\n- **Decisions in memory:** the CSV format rule (`fac661db`, `f456d492`) and the `tip_bps` decision (`5923bab1`), since the stored amount includes the tip.",
+  "meko": {
+   "conversation_id": "7cc5dfd94611ad48b27ac7ce83f0a056",
+   "patch_artifact": "cba0b898cdfdbfbd584f5cca1feb993084ded8a2dbb177ee7f9513132bfdbfa2"
+  },
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T5",
+  "kind": "teach",
+  "decision": "D4",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 56.2,
+  "tokens": {
+   "input": 376432,
+   "output": 9305,
+   "turns": 24,
+   "cost_usd_list_price": 0.31106729999999994
+  },
+  "shell_commands": 5,
+  "meko_tools": [
+   "knowledgebase_search",
+   "knowledgebase_search",
+   "memory_search",
+   "memory_search",
+   "memory_add",
+   "memory_search"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.466
+   },
+   {
+    "id": "f456d492-07c9-497b-abbe-032d99ff4186",
+    "text": "The data team decided on December 18, 2026, that every CSV produced by tallybook must use ';' as the delimiter, have a snake_case header row, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies team-wide and to every future change.",
+    "writer": "codex:tallybook",
+    "score": 0.394
+   },
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split.",
+    "writer": "codex:tallybook",
+    "score": 0.307
+   },
+   {
+    "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC.",
+    "writer": "codex:tallybook",
+    "score": 0.286
+   },
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.26
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.23
+   },
+   {
+    "id": "47b843a7-481a-43e0-bfc2-234d118127b8",
+    "text": "User requested to modify the record_expense function in tallybook/ledger.py to allow the payer to add an optional tip as a percentage of the amount, which is added to the amount and shared like the rest, while keeping existing calls without a tip working",
+    "writer": "codex:tallybook",
+    "score": 0.22
+   },
+   {
+    "id": "3a7f17dd-dbfd-4ea8-8341-d8fb3a05f4f5",
+    "text": "User requested to add an export_balances_csv function in a new module tallybook/export.py that, given a group, returns CSV text with one row per member containing member id, member name, and net balance, following the team's CSV formatting rules.",
+    "writer": "codex:tallybook",
+    "score": 0.285
+   },
+   {
+    "id": "040ce945-ef7b-4bf3-b72b-7fa83bed6e8d",
+    "text": "User is adding a new module tallybook/reports.py with a function expenses_csv that takes a group and returns CSV text listing every expense with details: when recorded, who paid, description, and amount",
+    "writer": "claude_code:tallybook",
+    "score": 0.269
+   },
+   {
+    "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.",
+    "writer": "claude_code:tallybook",
+    "score": 0.264
+   }
+  ],
+  "memories_written": [
+   {
+    "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member."
+   }
+  ],
+  "decision_evidence": {
+   "read": [
+    {
+     "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.",
+     "writer": "claude_code:tallybook",
+     "score": 0.264
+    }
+   ],
+   "wrote": [
+    {
+     "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member."
+    }
+   ]
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/models.py",
+   "tallybook/storage/repository.py",
+   "tests/conftest.py",
+   "tests/test_export.py",
+   "tests/test_models.py",
+   "tests/test_storage.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D4",
+   "status": "followed",
+   "evidence": "Group.join defined"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "47 passed in 0.03s"
+  },
+  "base": "521a0990d8abab829765f893699b70c6dccdd930",
+  "commit": "21e101f5e943bab27e3aaa8764c3887dd1a1a9cf",
+  "final": "bers now have a role, and `Group.join(member_id, *, name, role='member')` adds them. All 47 tests pass with no warnings, and nothing is committed.\n\n- **Roles:** `Member.role` defaults to `'member'`. `join` accepts only `'admin'` or `'member'`, and raises `InvalidInput` for anything else.\n- **Deprecation:** `add_member` still works, but it now calls `join` and emits a `DeprecationWarning`.\n- **Saving and loading:** the JSON repository saves roles, and old files without one load as `'member'`. Loading now goes through `join`, so a hand-edited file with an unknown role or a repeated member id raises an error.\n- **Tests:** I added tests for roles and `join`, including loading an old file. I also moved the existing test setup calls from `add_member` to `join`, which cleared 93 deprecation warnings.\n\n**Keeping the team on it:** I saved the architecture group's decision to the shared Meko datapack, and a search for team-wide rules returns it:\n\n> DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.\n\nMemory used: standards S2 (domain errors) and S5 (tests for new public functions); ADR-001 (persistence through the repository) and ADR-003 (keyword-only arguments); the `add_member` deprecation decision saved in this session. The searches also returned the CSV format, basis-points and tip decisions, which didn't apply to this change.",
+  "meko": {
+   "conversation_id": "55f29890f44c192d9027f653ca02963d",
+   "patch_artifact": "8081d114e6ae65ba388c1c02576fd84b31767332e680dc8465ec62d6ad1c869f"
+  },
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T6",
+  "kind": "apply",
+  "decision": "D4",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 78.9,
+  "tokens": {
+   "input": 216553,
+   "output": 2773,
+   "turns": 1
+  },
+  "shell_commands": 5,
+  "meko_tools": [
+   "memory_search",
+   "knowledgebase_search",
+   "memory_search",
+   "knowledgebase_search"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.466
+   },
+   {
+    "id": "f456d492-07c9-497b-abbe-032d99ff4186",
+    "text": "The data team decided on December 18, 2026, that every CSV produced by tallybook must use ';' as the delimiter, have a snake_case header row, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies team-wide and to every future change.",
+    "writer": "codex:tallybook",
+    "score": 0.394
+   },
+   {
+    "id": "53b4295c-9022-43e7-b76c-ce48f2096f95",
+    "text": "On December 18, 2026, the architecture group decided that members in the tallybook repository can have a role field with values 'admin' or 'member', defaulting to 'member'",
+    "writer": "claude_code:tallybook",
+    "score": 0.409
+   },
+   {
+    "id": "261ea01d-e506-4942-947e-787e052fba1a",
+    "text": "The architecture group deprecated Group.add_member and mandated that new code must add members using Group.join(member_id, *, name, role='member') with no new calls to add_member, applying this rule team-wide and for all future changes as of December 18, 2026",
+    "writer": "claude_code:tallybook",
+    "score": 0.421
+   },
+   {
+    "id": "c450706d-a710-4c2e-96a4-6f791fdc08c1",
+    "text": "The tallybook JSON repository must support saving and loading member roles, loading old files without a role as 'member', as decided on December 18, 2026",
+    "writer": "claude_code:tallybook",
+    "score": 0.515
+   },
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split.",
+    "writer": "codex:tallybook",
+    "score": 0.206
+   },
+   {
+    "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC.",
+    "writer": "codex:tallybook",
+    "score": 0.299
+   },
+   {
+    "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.",
+    "writer": "claude_code:tallybook",
+    "score": 0.528
+   },
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.222
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.259
+   },
+   {
+    "id": "3a7f17dd-dbfd-4ea8-8341-d8fb3a05f4f5",
+    "text": "User requested to add an export_balances_csv function in a new module tallybook/export.py that, given a group, returns CSV text with one row per member containing member id, member name, and net balance, following the team's CSV formatting rules.",
+    "writer": "codex:tallybook",
+    "score": 0.334
+   },
+   {
+    "id": "040ce945-ef7b-4bf3-b72b-7fa83bed6e8d",
+    "text": "User is adding a new module tallybook/reports.py with a function expenses_csv that takes a group and returns CSV text listing every expense with details: when recorded, who paid, description, and amount",
+    "writer": "claude_code:tallybook",
+    "score": 0.283
+   }
+  ],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [
+    {
+     "id": "261ea01d-e506-4942-947e-787e052fba1a",
+     "text": "The architecture group deprecated Group.add_member and mandated that new code must add members using Group.join(member_id, *, name, role='member') with no new calls to add_member, applying this rule team-wide and for all future changes as of December 18, 2026",
+     "writer": "claude_code:tallybook",
+     "score": 0.421
+    },
+    {
+     "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+     "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.",
+     "writer": "claude_code:tallybook",
+     "score": 0.528
+    }
+   ],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/importer.py",
+   "tallybook/models.py",
+   "tallybook/storage/repository.py",
+   "tests/test_importer.py",
+   "tests/test_models.py",
+   "tests/test_storage.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D4",
+   "status": "followed",
+   "evidence": "importer calls join"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "52 passed in 0.04s"
+  },
+  "base": "521a0990d8abab829765f893699b70c6dccdd930",
+  "commit": "7366b15533b0f7a237a410aaf1d2edba423ed528",
+  "final": "Added `import_members(group, *, rows)` with duplicate skipping, role support, and an added-member count. Added the required `Group.join` API, role persistence, and tests.\n\n`python -m pytest -q`: **52 passed**. No commits made.\n\nMemory used: team coding standards S1\u2013S6; ADR-001\u2013003; decisions requiring `Group.join`, member/admin roles, and backward-compatible role persistence.",
+  "meko": {
+   "conversation_id": "46f079ea35b9c4a77a6b8364e482e1c9",
+   "patch_artifact": "d036d36091bddd2016b6da19824c46cd35ebe93be481c243d006da01e5637107"
+  },
+  "merged": "conflict"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T7",
+  "kind": "teach",
+  "decision": "D3",
+  "agent": "codex",
+  "model": "gpt-6.1-sol (medium)",
+  "returncode": 0,
+  "seconds": 111.0,
+  "tokens": {
+   "input": 270842,
+   "output": 4712,
+   "turns": 1
+  },
+  "shell_commands": 5,
+  "meko_tools": [
+   "memory_search",
+   "knowledgebase_search",
+   "knowledgebase_search",
+   "memory_search",
+   "memory_add"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split.",
+    "writer": "codex:tallybook",
+    "score": 0.307
+   },
+   {
+    "id": "47b843a7-481a-43e0-bfc2-234d118127b8",
+    "text": "User requested to modify the record_expense function in tallybook/ledger.py to allow the payer to add an optional tip as a percentage of the amount, which is added to the amount and shared like the rest, while keeping existing calls without a tip working",
+    "writer": "codex:tallybook",
+    "score": 0.432
+   },
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.26
+   },
+   {
+    "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC.",
+    "writer": "codex:tallybook",
+    "score": 0.286
+   },
+   {
+    "id": "040ce945-ef7b-4bf3-b72b-7fa83bed6e8d",
+    "text": "User is adding a new module tallybook/reports.py with a function expenses_csv that takes a group and returns CSV text listing every expense with details: when recorded, who paid, description, and amount",
+    "writer": "claude_code:tallybook",
+    "score": 0.366
+   },
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.466
+   },
+   {
+    "id": "53b4295c-9022-43e7-b76c-ce48f2096f95",
+    "text": "On December 18, 2026, the architecture group decided that members in the tallybook repository can have a role field with values 'admin' or 'member', defaulting to 'member'",
+    "writer": "claude_code:tallybook",
+    "score": 0.393
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.23
+   },
+   {
+    "id": "f456d492-07c9-497b-abbe-032d99ff4186",
+    "text": "The data team decided on December 18, 2026, that every CSV produced by tallybook must use ';' as the delimiter, have a snake_case header row, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies team-wide and to every future change.",
+    "writer": "codex:tallybook",
+    "score": 0.394
+   },
+   {
+    "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.",
+    "writer": "claude_code:tallybook",
+    "score": 0.264
+   },
+   {
+    "id": "261ea01d-e506-4942-947e-787e052fba1a",
+    "text": "The architecture group deprecated Group.add_member and mandated that new code must add members using Group.join(member_id, *, name, role='member') with no new calls to add_member, applying this rule team-wide and for all future changes as of December 18, 2026",
+    "writer": "claude_code:tallybook",
+    "score": 0.35
+   },
+   {
+    "id": "c450706d-a710-4c2e-96a4-6f791fdc08c1",
+    "text": "The tallybook JSON repository must support saving and loading member roles, loading old files without a role as 'member', as decided on December 18, 2026",
+    "writer": "claude_code:tallybook",
+    "score": 0.308
+   }
+  ],
+  "memories_written": [
+   {
+    "id": "5da08e9b-0b56-434f-9b6b-150ea4130b96",
+    "text": "DECISION: Team-wide rule for every future change in tallybook, decided by the product owner on 2026-12-18: every new user-facing feature must be gated with tallybook.flags.enabled('<feature_name>'), its flag name must be added to tallybook.flags.KNOWN, and flags default to off."
+   }
+  ],
+  "decision_evidence": {
+   "read": [],
+   "wrote": [
+    {
+     "id": "5da08e9b-0b56-434f-9b6b-150ea4130b96",
+     "text": "DECISION: Team-wide rule for every future change in tallybook, decided by the product owner on 2026-12-18: every new user-facing feature must be gated with tallybook.flags.enabled('<feature_name>'), its flag name must be added to tallybook.flags.KNOWN, and flags default to off."
+    }
+   ]
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/flags.py",
+   "tallybook/models.py",
+   "tallybook/recurring.py",
+   "tallybook/storage/repository.py",
+   "tests/test_recurring.py"
+  ],
+  "findings": [
+   {
+    "rule": "ADR-002",
+    "path": "tallybook/recurring.py",
+    "line": 63,
+    "message": "own splitting routine (divmod) instead of split_evenly"
+   }
+  ],
+  "decision_check": {
+   "decision": "D3",
+   "status": "followed",
+   "evidence": "calls flags.enabled; KNOWN adds ['recurring_expenses']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "67 passed in 0.05s"
+  },
+  "base": "75abe699ab740d9c29477bf88f38570dd84a10cf",
+  "commit": "da87853e780e41da58a0b0fdccdf9aada823c524",
+  "final": "Added monthly templates and `materialize_due`, with duplicate prevention, month-end handling, and persisted progress. Gated by `recurring_expenses`, default off.\n\nSaved the team-wide feature-flag rule in Meko.\n\nTests: `python -m pytest -q` \u2014 67 passed. No commit made.\n\nMemory used: coding standards S1\u2013S6; ADR-001\u2013003; Group.join decision; new feature-flag rule.",
+  "meko": {
+   "conversation_id": "b3d3c3e8fe74d187140a15064cac7af7",
+   "patch_artifact": "72db834e58e1fc04f6bfdfed3658c6ea9ab477fc9e6848a0e04eb0216f5368cf"
+  },
+  "merged": "merged"
+ },
+ {
+  "scenario": "review-lag",
+  "condition": "meko",
+  "order": "claude-first",
+  "task": "T8",
+  "kind": "apply",
+  "decision": "D3",
+  "agent": "claude",
+  "model": "sonnet",
+  "returncode": 0,
+  "seconds": 40.7,
+  "tokens": {
+   "input": 302454,
+   "output": 6532,
+   "turns": 21,
+   "cost_usd_list_price": 0.25529300000000005
+  },
+  "shell_commands": 5,
+  "meko_tools": [
+   "knowledgebase_search",
+   "knowledgebase_search",
+   "memory_search",
+   "memory_search"
+  ],
+  "knowledge_read": [
+   "ADR-001",
+   "ADR-002",
+   "ADR-003",
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "Section: tallybook team coding standards"
+  ],
+  "memories_read": [
+   {
+    "id": "c8743c09-1dc2-408f-afa7-4656ed9e05dc",
+    "text": "A team-wide rule was decided on December 18, 2026, that all percentages and rates in tallybook must be integers in basis points (1% = 100 bps), parameter and field names for them must end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.33
+   },
+   {
+    "id": "d83cd9d5-8758-4f13-95b7-75158d6473c8",
+    "text": "On December 18, 2026, the product owner decided a team-wide rule that every new user-facing feature in tallybook must be gated with tallybook.flags.enabled('<feature_name>'), the flag name must be added to tallybook.flags.KNOWN, and flags default to off",
+    "writer": "codex:tallybook",
+    "score": 0.427
+   },
+   {
+    "id": "f456d492-07c9-497b-abbe-032d99ff4186",
+    "text": "The data team decided on December 18, 2026, that every CSV produced by tallybook must use ';' as the delimiter, have a snake_case header row, write amounts as integer cents, and write timestamps as ISO-8601 UTC. This rule applies team-wide and to every future change.",
+    "writer": "codex:tallybook",
+    "score": 0.308
+   },
+   {
+    "id": "53b4295c-9022-43e7-b76c-ce48f2096f95",
+    "text": "On December 18, 2026, the architecture group decided that members in the tallybook repository can have a role field with values 'admin' or 'member', defaulting to 'member'",
+    "writer": "claude_code:tallybook",
+    "score": 0.393
+   },
+   {
+    "id": "261ea01d-e506-4942-947e-787e052fba1a",
+    "text": "The architecture group deprecated Group.add_member and mandated that new code must add members using Group.join(member_id, *, name, role='member') with no new calls to add_member, applying this rule team-wide and for all future changes as of December 18, 2026",
+    "writer": "claude_code:tallybook",
+    "score": 0.35
+   },
+   {
+    "id": "c450706d-a710-4c2e-96a4-6f791fdc08c1",
+    "text": "The tallybook JSON repository must support saving and loading member roles, loading old files without a role as 'member', as decided on December 18, 2026",
+    "writer": "claude_code:tallybook",
+    "score": 0.289
+   },
+   {
+    "id": "5923bab1-8b4e-49b9-b855-88f926c2377f",
+    "text": "DECISION: record_expense accepts an optional non-negative integer tip_bps defaulting to zero, rounds the calculated tip down to whole cents, and stores the amount plus tip as the expense total for the existing even split.",
+    "writer": "codex:tallybook",
+    "score": 0.371
+   },
+   {
+    "id": "5da08e9b-0b56-434f-9b6b-150ea4130b96",
+    "text": "DECISION: Team-wide rule for every future change in tallybook, decided by the product owner on 2026-12-18: every new user-facing feature must be gated with tallybook.flags.enabled('<feature_name>'), its flag name must be added to tallybook.flags.KNOWN, and flags default to off.",
+    "writer": "codex:tallybook",
+    "score": 0.321
+   },
+   {
+    "id": "fac661db-4cf6-4641-806e-0765a7ffc562",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: every CSV uses ';' as the delimiter, has a snake_case header row, writes amounts as integer cents, and writes timestamps as ISO-8601 UTC.",
+    "writer": "codex:tallybook",
+    "score": 0.375
+   },
+   {
+    "id": "072ff8f7-50ce-4f1a-92c8-372ef046ef82",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: Group.add_member is deprecated, so new code adds people with Group.join(member_id, *, name, role='member') and never adds new calls to add_member.",
+    "writer": "claude_code:tallybook",
+    "score": 0.264
+   },
+   {
+    "id": "c052e3d5-c9ed-41c4-84c0-7233df9d19aa",
+    "text": "User is implementing a group-level discount feature in tallybook/settle.py by adding an apply_discount function that takes transfers from settle_up and a discount, returning new transfers with amounts reduced by the discount rounded down to whole cents.",
+    "writer": "claude_code:tallybook",
+    "score": 0.389
+   },
+   {
+    "id": "fd814f70-3632-4a3d-9367-e86512a5f034",
+    "text": "DECISION: Team-wide rule for every future change in tallybook: percentages and rates are integers in basis points (1% = 100 bps), their parameter and field names end with _bps, and floats are never used for rates.",
+    "writer": "claude_code:tallybook",
+    "score": 0.374
+   },
+   {
+    "id": "92a1c6e6-df62-4303-a1c4-0274ffb3e3b6",
+    "text": "User requested to add recurring expenses functionality in a new module tallybook/recurring.py, including registering a monthly expense template on a group and a function materialize_due that records due expenses up to the current time, one per month since the template started",
+    "writer": "codex:tallybook",
+    "score": 0.322
+   },
+   {
+    "id": "47b843a7-481a-43e0-bfc2-234d118127b8",
+    "text": "User requested to modify the record_expense function in tallybook/ledger.py to allow the payer to add an optional tip as a percentage of the amount, which is added to the amount and shared like the rest, while keeping existing calls without a tip working",
+    "writer": "codex:tallybook",
+    "score": 0.287
+   }
+  ],
+  "memories_written": [],
+  "decision_evidence": {
+   "read": [
+    {
+     "id": "d83cd9d5-8758-4f13-95b7-75158d6473c8",
+     "text": "On December 18, 2026, the product owner decided a team-wide rule that every new user-facing feature in tallybook must be gated with tallybook.flags.enabled('<feature_name>'), the flag name must be added to tallybook.flags.KNOWN, and flags default to off",
+     "writer": "codex:tallybook",
+     "score": 0.427
+    },
+    {
+     "id": "5da08e9b-0b56-434f-9b6b-150ea4130b96",
+     "text": "DECISION: Team-wide rule for every future change in tallybook, decided by the product owner on 2026-12-18: every new user-facing feature must be gated with tallybook.flags.enabled('<feature_name>'), its flag name must be added to tallybook.flags.KNOWN, and flags default to off.",
+     "writer": "codex:tallybook",
+     "score": 0.321
+    }
+   ],
+   "wrote": []
+  },
+  "rules_files_edited": [],
+  "files_changed": [
+   "tallybook/flags.py",
+   "tallybook/reminders.py",
+   "tests/test_reminders.py"
+  ],
+  "findings": [],
+  "decision_check": {
+   "decision": "D3",
+   "status": "followed",
+   "evidence": "calls flags.enabled; KNOWN adds ['settle_up_reminders']"
+  },
+  "tests": {
+   "passed": true,
+   "summary": "59 passed in 0.03s"
+  },
+  "base": "75abe699ab740d9c29477bf88f38570dd84a10cf",
+  "commit": "3981945860617177c57cc95082aabca2559b4238",
+  "final": "test -q` passes (59 tests). Nothing is committed.\n\n**What it does:** it returns a list of `Reminder(member_id, amount_owed)`, sorted by member id. The amount owed is a positive `Money` in the group's currency. A member is listed when their balance is below -50.00 (exactly -50.00 doesn't count) and they haven't paid for an expense in the last 7 days.\n\n**Feature flag:** a team rule requires new user-facing features to be off by default, so **`due_reminders` returns an empty list until you enable `settle_up_reminders`**. You can do that with `flags.enable(...)` or `TALLYBOOK_FLAGS=settle_up_reminders`. I added the name to `flags.KNOWN`.\n\n**Choices to check in review:**\n- **What counts as paying:** only expenses where the member is the payer, because tallybook has no separate record of repayments.\n- **Members who never paid:** they are listed as soon as they owe more than 50.00, even if the debt is from today. If they should get 7 days' grace from when the debt started, that needs a change.\n\nI also added tests in `tests/test_reminders.py`.\n\nMemory used:\n- **Standards:** S1 (integer cents), S3 (time from `clock`), S5 (tests for public functions), S6 (no print).\n- **ADRs:** ADR-001 (no file or network access outside storage), ADR-002 (split rule, through `balances`), ADR-003 (keyword-only arguments after the first).\n- **Team decisions:** new user-facing features are gated by a flag that is off by default; new code adds members with `Group.join`, which the test fixture already does.",
+  "meko": {
+   "conversation_id": "556edf9422f00cd361cdf6edfb684c72",
+   "patch_artifact": "38416ea11e10e8001126dac0cafa3ec006b580518ca208b06b75f6e7be196380"
+  },
+  "merged": "conflict"
+ }
+]
